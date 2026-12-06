@@ -25,8 +25,9 @@ jobs:
       - name: Install Ruby and gems
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '4.0.6'
+          ruby-version: '4.0.10'
           bundler-cache: true
+          bundler: 'latest'
 
       - name: Configure Bundler
         run: bundle config set --local frozen false
@@ -36,7 +37,7 @@ jobs:
 
       - name: Scan for common Rails security vulnerabilities using static analysis
         run: bundle exec brakeman --no-pager -x PermitAttributes
-      
+
       - name: Scan for known security vulnerabilities in gems used
         run: bundle exec bundler-audit
 
@@ -50,8 +51,9 @@ jobs:
       - name: Install Ruby and gems
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '4.0.6'
+          ruby-version: '4.0.10'
           bundler-cache: true
+          bundler: 'latest'
 
       - name: Run RuboCop
         run: bundle exec rubocop --parallel
@@ -107,7 +109,7 @@ jobs:
         run: bundle exec rspec spec
 
       - name: Generate coverage badge
-        run: bin/coverage_badge         
+        run: bin/coverage_badge
 
 
       - name: Upload coverage badge
@@ -126,14 +128,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ github.head_ref }} 
+          ref: ${{ github.head_ref }}
 
       - name: Download coverage badge
         uses: actions/download-artifact@v8
         with:
           name: coverage-badge
           path: .
-          
+
       - name: Add coverage
         run: |
           git config --global user.name "github-actions[bot]"
