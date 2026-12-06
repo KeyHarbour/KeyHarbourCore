@@ -1,3 +1,11 @@
+## v1.3.6 (2026-12-06)
+
+### Bug Fixes
+* Solving issuer requirement for trust_asset (500e964)
+* Solving issuer requirement for trust_asset (b02959f)
+
+---
+
 ## v1.3.5 (2026-11-26)
 
 ### Maintenance
