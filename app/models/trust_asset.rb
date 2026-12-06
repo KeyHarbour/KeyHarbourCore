@@ -6,17 +6,17 @@ class TrustAsset < ApplicationRecord
   include MeiliSearch::Rails
   belongs_to :workspace
   belongs_to :environment
-  validates :name, presence: true, 
+  validates :name, presence: true,
                   uniqueness: { scope: [ :workspace_id, :environment_id, :format ] },
-                  format: { 
+                  format: {
                     with: VALID_FORMAT_REGEX,
-                    message: "only allows numbers, dots, dashes, and underscores" 
+                    message: "only allows numbers, dots, dashes, and underscores"
                   }
   validates :format, presence: true
-  validates :issuer, presence: true, unless: :tls_certificate? && :domain?
+  validates :issuer, presence: true, unless: [:tls_certificate?, :domain?]
   # validates :description, presence: true
   validates :consumer, presence: true, unless: :domain?
-  validates :expires_at, presence: true, unless: :tls_certificate? && :domain?
+  validates :expires_at, presence: true, unless: [:tls_certificate?, :domain?]
   validate :expiration_date_cannot_be_in_the_past
   scope :active, -> { where("expires_at >= ? OR expires_at IS NULL", Time.current) }
   scope :for_environment, ->(env) { where(environment: env).includes(:environment) }
@@ -140,7 +140,7 @@ class TrustAsset < ApplicationRecord
   end
 
   def index_to_meilisearch
-    task = self.index! 
+    task = self.index!
     MeiliSearch::Rails.client.wait_for_task(task.first.metadata["taskUid"])
   end
 
@@ -151,7 +151,7 @@ class TrustAsset < ApplicationRecord
     add_attribute :issuer
     add_attribute :format
     add_attribute :consumer
-    
+
     add_attribute :workspace_id do
       workspace&.id
     end
@@ -162,7 +162,7 @@ class TrustAsset < ApplicationRecord
     searchable_attributes [ :name, :expires_at, :issuer, :format, :consumer, :workspace_id, :environment_id ]
 
     filterable_attributes [ :name, :expires_at, :issuer, :format, :consumer, :workspace_id, :environment_id, :expires_at ]
-  end  
+  end
 
   def self.cost
     self.count * Cost.find('TrustAsset').credits
