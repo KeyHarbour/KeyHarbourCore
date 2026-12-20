@@ -1,3 +1,10 @@
+## v1.3.7 (2026-12-20)
+
+### Bug Fixes
+* Enhance model to prepare for IAC (842bef6)
+
+---
+
 ## v1.3.6 (2026-12-06)
 
 ### Bug Fixes
