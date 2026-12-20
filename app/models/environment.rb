@@ -1,6 +1,6 @@
 class Environment < ApplicationRecord
   include Meilisearch::Rails
-  belongs_to :organization
+  belongs_to :organization, touch: true
   has_and_belongs_to_many :projects
   has_many :workspace_environments, dependent: :destroy
   has_many :workspaces, through: :workspace_environments

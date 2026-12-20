@@ -33,7 +33,7 @@ class Organization < ApplicationRecord
   default_scope { active.order(name: :asc) }
   scope :current_user, ->(current) { where(id: current.organization_ids) }
 
-  validates :name, presence: true
+  validates :name, presence: true, uniqueness: { scope: [ :account_id ] }
   before_create :assign_uuid
 
   def to_param

@@ -17,7 +17,7 @@ class Workspace < ApplicationRecord
 
   has_many :usage_daily_workspaces, dependent: :destroy
   validates :name, presence: true, length: { minimum: 3 }, uniqueness: { scope: :project_id, case_sensitive: false }
-  
+
   before_create :assign_uuid
   # before_validation :lower_case
   scope :current_user, ->(current) { where(id: current.workspace_ids) }
@@ -79,7 +79,8 @@ class Workspace < ApplicationRecord
   end
 
   def last_update
-    last = nil 
+    last = nil
+    # logger.debug "LastUpdate".green * 50
     statefiles.each do |statefile|
       last = statefile.published_at if last.nil?
       last = statefile.published_at if statefile.published_at && last < statefile.published_at
