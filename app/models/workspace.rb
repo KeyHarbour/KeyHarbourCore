@@ -23,6 +23,8 @@ class Workspace < ApplicationRecord
   scope :current_user, ->(current) { where(id: current.workspace_ids) }
 
   def statefile_lock(environment)
+    return nil if statefile_locks.where(environment: environment).count == 0
+
     statefile_locks.find_by(environment: environment)
   end
 
