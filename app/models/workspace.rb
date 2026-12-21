@@ -11,7 +11,7 @@ class Workspace < ApplicationRecord
   has_many :statefiles, dependent: :destroy
   has_many :key_value_stores, dependent: :destroy
   has_many :instances, class_name: 'Inventory::Instance', foreign_key: 'workspace_id'
-  has_one :statefile_lock, dependent: :destroy
+  has_many :statefile_locks, dependent: :destroy
   has_many :team_roles, as: :resource
   has_many :trust_assets, dependent: :destroy
 
@@ -21,6 +21,13 @@ class Workspace < ApplicationRecord
   before_create :assign_uuid
   # before_validation :lower_case
   scope :current_user, ->(current) { where(id: current.workspace_ids) }
+
+  def statefile_lock(environment)
+    statefile_locks.find_by(environment: environment)
+  end
+
+  def statefile_lock=(value)
+  end
 
   def environments
     project.environments
@@ -54,10 +61,6 @@ class Workspace < ApplicationRecord
     raise ActiveRecord::RecordNotFound, "Environment not available for this workspace" if project.environments.where(name: environment).count == 0
 
     statefiles.find_or_initialize_by(environment: project.environments.find_by(name: environment))
-  end
-
-  def key_values_by_env(environment)
-    key_value_stores.where(environment: project.environments.find_by(name: environment))
   end
 
   def tf_resources
@@ -95,8 +98,10 @@ class Workspace < ApplicationRecord
   end
 
   meilisearch do
-    attribute :name, :uuid, :status, :project_id, :id
-
+    attribute :name, :uuid, :status, :project_id, :id, :created_at
+    attribute :organization_id do
+      project&.organization_id
+    end
     searchable_attributes [ :name, :uuid ]
     filterable_attributes [ :name, :uuid, :status, :organization_id, :id ]
     sortable_attributes [ :created_at ]
@@ -105,10 +110,6 @@ class Workspace < ApplicationRecord
   private
 
   def assign_uuid
-    self.uuid = SecureRandom.uuid
+    self.uuid ||= SecureRandom.uuid
   end
-  #
-  # def lower_case
-  #   self.name = (name || "").downcase.gsub(/[^a-z0-9]/, "")
-  # end
 end

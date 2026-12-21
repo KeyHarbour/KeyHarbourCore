@@ -9,13 +9,13 @@ RSpec.describe Workspace, type: :model do
     it { should have_many(:statefiles).dependent(:destroy) }
     # it { should have_many(:workspace_environments).dependent(:destroy) }
     # it { should have_many(:environments).through(:workspace_environments) }
-    it { should have_one(:statefile_lock).dependent(:destroy) }
+    it { should have_many(:statefile_locks).dependent(:destroy) }
   end
 
   describe "validations" do
     it { should validate_presence_of(:name) }
     it { should validate_length_of(:name).is_at_least(3) }
-    
+
     it "validates name format" do
       workspace = build(:workspace, name: "Invalid-Name!")
       workspace.valid?
@@ -47,7 +47,7 @@ RSpec.describe Workspace, type: :model do
       organization = create(:organization)
       project = create(:project, organization: organization)
       workspace = create(:workspace, project: project)
-      
+
       expect(workspace.organization).to eq(organization)
     end
   end
@@ -58,7 +58,7 @@ RSpec.describe Workspace, type: :model do
       environment = create(:environment, organization: workspace.organization)
       workspace.project.environments << environment
       statefile = create(:statefile, workspace: workspace, environment: environment)
-      
+
       result = workspace.statefiles_json(environment: environment)
       expect(result).to be_an(Array)
       expect(result.first[:uuid]).to eq(statefile.uuid)
@@ -77,10 +77,10 @@ RSpec.describe Workspace, type: :model do
       workspace = create(:workspace)
       environment = create(:environment, organization: workspace.organization)
       workspace.project.environments << environment
-      
+
       create(:statefile, workspace: workspace, environment: environment, published_at: 2.days.ago)
       new_statefile = create(:statefile, workspace: workspace, environment: environment, published_at: 1.day.ago)
-      
+
       expect(workspace.last_update).to be_within(1.second).of(new_statefile.published_at)
     end
   end
