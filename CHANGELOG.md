@@ -1,3 +1,13 @@
+## v1.3.9 (2026-12-21)
+
+### Bug Fixes
+* Adding migration for env (8b862b9)
+
+### Maintenance
+* Adding coverage [skip ci] (41238c3)
+
+---
+
 ## v1.3.8 (2026-12-21)
 
 ### Bug Fixes
