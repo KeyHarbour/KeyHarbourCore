@@ -1,3 +1,13 @@
+## v1.3.8 (2026-12-21)
+
+### Bug Fixes
+* activate lock per environment only (fdf65d5)
+
+### Maintenance
+* Adding coverage [skip ci] (918eedb)
+
+---
+
 ## v1.3.7 (2026-12-20)
 
 ### Bug Fixes
