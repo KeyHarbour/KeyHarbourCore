@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_09_150105) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_192956) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -439,6 +439,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_09_150105) do
     t.string "path"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "environment_id", null: false
+    t.index ["environment_id"], name: "index_statefile_locks_on_environment_id"
     t.index ["workspace_id"], name: "index_statefile_locks_on_workspace_id"
   end
 
@@ -735,6 +737,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_09_150105) do
   add_foreign_key "organizations", "accounts"
   add_foreign_key "projects", "organizations"
   add_foreign_key "sessions", "users"
+  add_foreign_key "statefile_locks", "environments"
   add_foreign_key "statefile_locks", "workspaces"
   add_foreign_key "statefile_tags", "statefiles"
   add_foreign_key "statefiles", "environments"
