@@ -1,3 +1,10 @@
+## v1.3.11 (2026-12-29)
+
+### Bug Fixes
+* Update conditionnal validation rules (0cf70ef)
+
+---
+
 ## v1.3.10 (2026-12-29)
 
 ### Maintenance
