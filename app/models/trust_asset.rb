@@ -16,7 +16,7 @@ class TrustAsset < ApplicationRecord
   validates :issuer, presence: true, unless: [ :tls_certificate?, :domain? ]
   # validates :description, presence: true
   validates :consumer, presence: true, unless: :domain?
-  validates :expires_at, presence: true, unless: [ :tls_certificate?, :domain? ]
+  validates :expires_at, presence: true, unless: :skip_expires_at_validation?
   validate :expiration_date_cannot_be_in_the_past
   scope :active, -> { where("expires_at >= ? OR expires_at IS NULL", Time.current) }
   scope :for_environment, ->(env) { where(environment: env).includes(:environment) }
@@ -117,6 +117,10 @@ class TrustAsset < ApplicationRecord
 
 
   private
+
+  def skip_expires_at_validation?
+    tls_certificate? || domain?
+  end
 
   def expiration_date_cannot_be_in_the_past
     if expires_at.present? && expires_at < Time.current
